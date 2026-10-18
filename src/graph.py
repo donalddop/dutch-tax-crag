@@ -80,6 +80,7 @@ def run_pipeline(query: str) -> CRAGState:
         "chunks": [],
         "grades": [],
         "rewrite_count": 0,
+        "rewrites": [],
         "answer": "",
         "hallucination_score": 0.0,
         "is_flagged": False,

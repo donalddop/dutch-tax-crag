@@ -47,6 +47,7 @@ class CRAGState(TypedDict):
     chunks: list[dict]            # Retrieved chunks
     grades: list[str]             # "RELEVANT" | "IRRELEVANT" per chunk
     rewrite_count: int            # How many times we've rewritten
+    rewrites: list[dict]          # Each: {"original": str, "rewritten": str}
     answer: str                   # Generated answer
     hallucination_score: float    # Faithfulness score 0.0–1.0
     is_flagged: bool              # True if score < threshold
@@ -172,6 +173,7 @@ def node_rewrite(state: CRAGState) -> CRAGState:
         **state,
         "query": new_query,
         "rewrite_count": attempt,
+        "rewrites": state.get("rewrites", []) + [{"original": state["query"], "rewritten": new_query}],
         "chunks": [],
         "grades": [],
     }

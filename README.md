@@ -25,6 +25,16 @@ retrieve → grade → [rewrite → retrieve]* → generate → critique → ans
 | AWR | Reassessment, penalties |
 | Successiewet | Inheritance and gift tax |
 
+## AI-Assisted Development
+
+This prototype was built using an AI-assisted workflow with Claude Code as the primary development agent. The full methodology — including concept exploration, trade-off-driven decision making, adversarial design review, and document assembly — is described in the design document submitted alongside this prototype.
+
+Key decisions where human judgment overrode AI defaults (technology selection, sovereignty constraints, evaluation escalation design) are documented there.
+
+The `.claude/` directory contains skill files that governed agent behaviour during development:
+- `retriever.md` — corpus coverage, API contract, index management rules
+- `tax_expert.md` — citation requirements, faithfulness threshold, refusal policy
+
 ## Quick start
 
 ```bash

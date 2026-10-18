@@ -22,3 +22,5 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+test_results*.txt
+data/chroma_db/
