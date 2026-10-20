@@ -38,18 +38,39 @@ def tmp_data_dir(tmp_path, monkeypatch):
     return tmp_path
 
 
+@pytest.fixture(scope="session")
+def shared_embedder():
+    """
+    Load the sentence-transformers model once per test session.
+
+    Loading it per test (the old behaviour) kept stacking model copies in
+    memory until WSL killed the run with exit 137.
+    """
+    import src.retriever as ret
+    return ret._get_embedder()
+
+
 @pytest.fixture()
-def tmp_chroma_dir(tmp_path, monkeypatch):
+def tmp_chroma_dir(tmp_path, monkeypatch, shared_embedder):
     """
     Redirect Chroma persistence to a temp directory so each test
-    gets a fresh, isolated vector store.
+    gets a fresh, isolated vector store. The embedding model is shared.
     """
     import src.retriever as ret
     monkeypatch.setattr(ret, "CHROMA_DIR", str(tmp_path / "chroma_db"))
-    # Reset singletons so the new path is picked up
+    # Reset the collection so the new path is picked up; reuse the model
     monkeypatch.setattr(ret, "_collection", None)
-    monkeypatch.setattr(ret, "_embedder", None)
-    return tmp_path
+    monkeypatch.setattr(ret, "_embedder", shared_embedder)
+    yield tmp_path
+    # Release the per-test Chroma client (it is cached per path otherwise)
+    monkeypatch.setattr(ret, "_collection", None)
+    try:
+        from chromadb.api.client import SharedSystemClient
+        SharedSystemClient.clear_system_cache()
+    except Exception:
+        pass
+    import gc
+    gc.collect()
 
 
 @pytest.fixture()
