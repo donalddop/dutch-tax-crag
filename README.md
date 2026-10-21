@@ -57,6 +57,17 @@ uv run streamlit run app.py
 
 > **Alternative (pip):** `pip install -r requirements.txt`, then use `python` instead of `uv run python`.
 
+## Tests
+
+```bash
+uv run pytest -q
+```
+
+127 tests, no real API key needed (LLM calls are mocked; `conftest.py` sets a dummy key). The
+embedding model is loaded once per session and each test gets its own temporary Chroma directory,
+so the suite stays around 2–3 GB RAM.
+Runs on Linux/WSL (~20 s) and native Windows (~55 s).
+
 ## Project structure
 
 ```
@@ -77,7 +88,7 @@ dta-crag/
 ├── data/
 │   ├── chroma_db/         # Vector index (auto-created on first run)
 │   └── episodic_log.json
-├── tests/                 # Pytest suite (94 tests)
+├── tests/                 # Pytest suite (127 tests)
 ├── CLAUDE.md              # Architecture, agent roles, routing rules, memory layers
 ├── main.py                # CLI: uv run python main.py "..."
 ├── demo.py                # Three-scenario headless demo
