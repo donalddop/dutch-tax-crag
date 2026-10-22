@@ -7,15 +7,15 @@ Flow:
 
 from __future__ import annotations
 
-from langgraph.graph import StateGraph, END
+from langgraph.graph import END, StateGraph
 
 from .nodes import (
     CRAGState,
-    node_retrieve,
-    node_grade,
-    node_rewrite,
-    node_generate,
     node_critique,
+    node_generate,
+    node_grade,
+    node_retrieve,
+    node_rewrite,
     route_after_grade,
 )
 

@@ -34,8 +34,8 @@ from src.logging_config import setup_logging
 
 setup_logging()
 
-from src.supervisor import route
 from src.memory import log_query, session_add
+from src.supervisor import route
 
 # ── Scenarios ─────────────────────────────────────────────────────────────────
 
@@ -75,7 +75,7 @@ SCENARIOS = [
     },
 ]
 
-SEP  = "═" * 72
+SEP = "═" * 72
 SEP2 = "─" * 72
 
 
@@ -86,7 +86,7 @@ def print_header() -> None:
 
 
 def run_scenario(scenario: dict) -> None:
-    sid   = scenario["id"]
+    sid = scenario["id"]
     title = scenario["title"]
     query = scenario["query"]
 
@@ -109,12 +109,12 @@ def run_scenario(scenario: dict) -> None:
     else:
         state = result["state"]
         relevant_count = state["grades"].count("RELEVANT")
-        total_count    = len(state["grades"])
-        rewrite_info   = f"  |  rewrites: {state['rewrite_count']}" if state["rewrite_count"] else ""
-        score          = state["hallucination_score"]
-        flag           = "  ⚠  FLAGGED" if state["is_flagged"] else ""
+        total_count = len(state["grades"])
+        rewrite_info = f"  |  rewrites: {state['rewrite_count']}" if state["rewrite_count"] else ""
+        score = state["hallucination_score"]
+        flag = "  ⚠  FLAGGED" if state["is_flagged"] else ""
 
-        print(f"\nOutcome     : ANSWERED")
+        print("\nOutcome     : ANSWERED")
         print(f"Relevance   : {relevant_count}/{total_count} chunks{rewrite_info}")
         print(f"Faithfulness: {score:.0%}{flag}\n")
 

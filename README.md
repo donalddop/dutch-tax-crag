@@ -1,18 +1,18 @@
-# dta-crag · Dutch Tax Advisor
+# dta-crag Â· Dutch Tax Advisor
 
 A working Corrective RAG (CRAG) prototype for Dutch tax law Q&A, built with LangGraph, sentence-transformers, Chroma, and the Anthropic API.
 
 ## Pipeline
 
 ```
-retrieve → grade → [rewrite → retrieve]* → generate → critique → answer
+retrieve â†’ grade â†’ [rewrite â†’ retrieve]* â†’ generate â†’ critique â†’ answer
 ```
 
-1. **Retrieve** — vector search over Dutch tax law corpus (sentence-transformers + Chroma)
-2. **Grade** — LLM grades each chunk as RELEVANT or IRRELEVANT
-3. **Rewrite** (conditional) — if majority irrelevant, rewrite the query and retry (max 2×)
-4. **Generate** — answer from relevant chunks using Claude
-5. **Critique** — faithfulness score (0–1); below 0.70 triggers a safe fallback
+1. **Retrieve** â€” vector search over Dutch tax law corpus (sentence-transformers + Chroma)
+2. **Grade** â€” LLM grades each chunk as RELEVANT or IRRELEVANT
+3. **Rewrite** (conditional) â€” if majority irrelevant, rewrite the query and retry (max 2Ã—)
+4. **Generate** â€” answer from relevant chunks using Claude
+5. **Critique** â€” faithfulness score (0â€“1); below 0.70 triggers a safe fallback
 
 ## Sources
 
@@ -27,13 +27,13 @@ retrieve → grade → [rewrite → retrieve]* → generate → critique → ans
 
 ## AI-Assisted Development
 
-This prototype was built using an AI-assisted workflow with Claude Code as the primary development agent. The full methodology — including concept exploration, trade-off-driven decision making, adversarial design review, and document assembly — is described in the design document submitted alongside this prototype.
+This prototype was built using an AI-assisted workflow with Claude Code as the primary development agent. The full methodology â€” including concept exploration, trade-off-driven decision making, adversarial design review, and document assembly â€” is described in the design document submitted alongside this prototype.
 
 Key decisions where human judgment overrode AI defaults (technology selection, sovereignty constraints, evaluation escalation design) are documented there.
 
 The `.claude/` directory contains skill files that governed agent behaviour during development:
-- `retriever.md` — corpus coverage, API contract, index management rules
-- `tax_expert.md` — citation requirements, faithfulness threshold, refusal policy
+- `retriever.md` â€” corpus coverage, API contract, index management rules
+- `tax_expert.md` â€” citation requirements, faithfulness threshold, refusal policy
 
 ## Quick start
 
@@ -65,36 +65,36 @@ uv run pytest -q
 
 127 tests, no real API key needed (LLM calls are mocked; `conftest.py` sets a dummy key). The
 embedding model is loaded once per session and each test gets its own temporary Chroma directory,
-so the suite stays around 2–3 GB RAM.
+so the suite stays around 2â€“3 GB RAM.
 Runs on Linux/WSL (~20 s) and native Windows (~55 s).
 
 ## Project structure
 
 ```
 dta-crag/
-├── src/
-│   ├── supervisor.py      # Supervisor agent — query classification & routing
-│   ├── nodes.py           # LangGraph nodes: retrieve, grade, rewrite, generate, critique
-│   ├── graph.py           # LangGraph state machine
-│   ├── retriever.py       # Chroma + sentence-transformers vector store
-│   ├── corpus.py          # 30+ Dutch tax law chunks
-│   ├── prompts.py         # All prompt templates (NL)
-│   ├── memory.py          # 3-tier memory (cache / session / episodic log)
-│   └── logging_config.py  # Colored agent logging
-├── .claude/
-│   └── skills/
-│       ├── retriever.md   # Corpus coverage, API, index management
-│       └── tax_expert.md  # Citation rules, faithfulness threshold, refusal policy
-├── data/
-│   ├── chroma_db/         # Vector index (auto-created on first run)
-│   └── episodic_log.json
-├── tests/                 # Pytest suite (127 tests)
-├── CLAUDE.md              # Architecture, agent roles, routing rules, memory layers
-├── main.py                # CLI: uv run python main.py "..."
-├── demo.py                # Three-scenario headless demo
-├── app.py                 # Streamlit UI
-├── pyproject.toml
-└── .env.example
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ supervisor.py      # Supervisor agent â€” query classification & routing
+â”‚   â”œâ”€â”€ nodes.py           # LangGraph nodes: retrieve, grade, rewrite, generate, critique
+â”‚   â”œâ”€â”€ graph.py           # LangGraph state machine
+â”‚   â”œâ”€â”€ retriever.py       # Chroma + sentence-transformers vector store
+â”‚   â”œâ”€â”€ corpus.py          # 30+ Dutch tax law chunks
+â”‚   â”œâ”€â”€ prompts.py         # All prompt templates (NL)
+â”‚   â”œâ”€â”€ memory.py          # 3-tier memory (cache / session / episodic log)
+â”‚   â””â”€â”€ logging_config.py  # Colored agent logging
+â”œâ”€â”€ .claude/
+â”‚   â””â”€â”€ skills/
+â”‚       â”œâ”€â”€ retriever.md   # Corpus coverage, API, index management
+â”‚       â””â”€â”€ tax_expert.md  # Citation rules, faithfulness threshold, refusal policy
+â”œâ”€â”€ data/
+â”‚   â”œâ”€â”€ chroma_db/         # Vector index (auto-created on first run)
+â”‚   â””â”€â”€ episodic_log.json
+â”œâ”€â”€ tests/                 # Pytest suite (127 tests)
+â”œâ”€â”€ CLAUDE.md              # Architecture, agent roles, routing rules, memory layers
+â”œâ”€â”€ main.py                # CLI: uv run python main.py "..."
+â”œâ”€â”€ demo.py                # Three-scenario headless demo
+â”œâ”€â”€ app.py                 # Streamlit UI
+â”œâ”€â”€ pyproject.toml
+â””â”€â”€ .env.example
 ```
 
 ## Configuration
@@ -110,3 +110,7 @@ dta-crag/
 - The Chroma index is built on first run and persisted to `data/chroma_db/`. Subsequent startups are fast.
 - To update the corpus, edit `src/corpus.py` and run `python -c "from src.retriever import reset_index; reset_index()"`.
 - The embedding model (`paraphrase-multilingual-MiniLM-L12-v2`) is downloaded automatically on first run (~120 MB).
+
+## Lint
+
+`uv run ruff check .` and `uv run ruff format --check .` (same as CI in `.github/workflows/ci.yml`).

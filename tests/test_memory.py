@@ -9,6 +9,7 @@ import json
 import time
 
 import pytest
+
 from src import memory as mem
 
 
@@ -23,6 +24,7 @@ def clear_in_memory(tmp_data_dir):
 
 
 # ── Tier 1: Semantic cache ────────────────────────────────────────────────────
+
 
 class TestSemanticCache:
     def _make_state(self, answer="Het tarief is 25,8%.", score=0.9, flagged=False):
@@ -83,6 +85,7 @@ class TestSemanticCache:
 
 # ── Tier 2: Session context ───────────────────────────────────────────────────
 
+
 class TestSessionContext:
     def test_empty_session_returns_empty_string(self):
         assert mem.session_get_context() == ""
@@ -121,6 +124,7 @@ class TestSessionContext:
 
 
 # ── Tier 3: Episodic log ──────────────────────────────────────────────────────
+
 
 class TestEpisodicLog:
     def _make_final_state(self, query="vpb?", score=0.9, flagged=False, rewrites=0):

@@ -18,9 +18,11 @@ from __future__ import annotations
 import os
 import sys
 import time
+
 from dotenv import load_dotenv
 
 load_dotenv()
+
 
 def check(label: str, fn):
     print(f"  {label}...", end=" ", flush=True)
@@ -28,6 +30,7 @@ def check(label: str, fn):
     result = fn()
     print(f"✓  ({time.time() - t0:.1f}s)")
     return result
+
 
 print("\n⚙  dta-crag warm-up\n")
 
@@ -50,6 +53,7 @@ check(
 print("  Full pipeline...", end=" ", flush=True)
 t0 = time.time()
 from src.graph import run_pipeline
+
 state = run_pipeline("Wat is het tarief voor vennootschapsbelasting in 2024?")
 elapsed = time.time() - t0
 print(f"✓  ({elapsed:.1f}s)")

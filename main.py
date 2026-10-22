@@ -20,16 +20,16 @@ if not os.environ.get("ANTHROPIC_API_KEY"):
 
 if len(sys.argv) < 2:
     sys.exit(
-        "Usage: uv run python main.py \"<your question>\"\n"
-        "Example: uv run python main.py \"Wat is het btw-tarief voor boeken?\""
+        'Usage: uv run python main.py "<your question>"\n'
+        'Example: uv run python main.py "Wat is het btw-tarief voor boeken?"'
     )
 
 from src.logging_config import setup_logging
 
 setup_logging()
 
-from src.supervisor import route
 from src.memory import cache_get, cache_put, log_query, session_add
+from src.supervisor import route
 
 SEP = "─" * 72
 

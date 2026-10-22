@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-from typing import Optional
 
 _HERE = Path(__file__).parent.parent
 MEMORY_STORE_PATH = _HERE / "data" / "memory_store.json"
@@ -26,7 +25,7 @@ def _normalise(query: str) -> str:
     return query.strip().lower()
 
 
-def cache_get(query: str) -> Optional[dict]:
+def cache_get(query: str) -> dict | None:
     """Return cached result for an identical query, or None."""
     return _cache.get(_normalise(query))
 
@@ -72,6 +71,7 @@ def session_clear() -> None:
 
 # ── Tier 3: Episodic log ──────────────────────────────────────────────────────
 
+
 def _load_log() -> list[dict]:
     if EPISODIC_LOG_PATH.exists():
         try:
@@ -83,9 +83,7 @@ def _load_log() -> list[dict]:
 
 def _save_log(log: list[dict]) -> None:
     EPISODIC_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    EPISODIC_LOG_PATH.write_text(
-        json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    EPISODIC_LOG_PATH.write_text(json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def log_query(state: dict) -> None:

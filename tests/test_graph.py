@@ -9,12 +9,10 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-import pytest
-
-from src.graph import run_pipeline, build_graph
-
+from src.graph import build_graph, run_pipeline
 
 # ── Helper ────────────────────────────────────────────────────────────────────
+
 
 def _mock_pipeline(
     grade_response: str = "RELEVANT",
@@ -27,7 +25,6 @@ def _mock_pipeline(
     The mock inspects the system prompt to decide which node called it,
     allowing per-node control of responses.
     """
-    from src import prompts
 
     def side_effect(system: str, user: str, **kwargs) -> str:
         # Use "IRRELEVANT" as the grader signal — it only appears in GRADER_SYSTEM.
@@ -45,6 +42,7 @@ def _mock_pipeline(
 
 
 # ── build_graph ───────────────────────────────────────────────────────────────
+
 
 class TestBuildGraph:
     def test_graph_is_compilable(self):
@@ -65,6 +63,7 @@ class TestBuildGraph:
 
 
 # ── run_pipeline: happy path ──────────────────────────────────────────────────
+
 
 class TestPipelineHappyPath:
     def test_returns_state_with_answer(self, tmp_chroma_dir):
@@ -107,6 +106,7 @@ class TestPipelineHappyPath:
 
 # ── run_pipeline: rewrite path ────────────────────────────────────────────────
 
+
 class TestPipelineRewritePath:
     def test_rewrite_triggered_on_majority_irrelevant(self, tmp_chroma_dir):
         """When grader returns IRRELEVANT, the rewrite node should fire."""
@@ -125,12 +125,13 @@ class TestPipelineRewritePath:
             return "Antwoord."
 
         with patch("src.nodes._call", side_effect=side_effect):
-            state = run_pipeline("vage vraag")
+            run_pipeline("vage vraag")
 
         assert "rewrite" in call_log, "Expected rewrite node to be called"
 
     def test_rewrite_count_incremented(self, tmp_chroma_dir):
         from src.nodes import RETRIEVAL_K
+
         call_counts = {"grade": 0}
 
         def side_effect(system: str, user: str, **kwargs) -> str:
@@ -164,7 +165,9 @@ class TestPipelineRewritePath:
             if "herschrijf" in system.lower() or "herformul" in system.lower():
                 rewrite_calls[0] += 1
                 return f"herschreven {rewrite_calls[0]}"
-            if "0.0" in system or "faithfulness" in system.lower():  # critic (Dutch system prompt has "0.0")
+            if (
+                "0.0" in system or "faithfulness" in system.lower()
+            ):  # critic (Dutch system prompt has "0.0")
                 return "0.75"
             return "Noodantwoord."
 
@@ -176,6 +179,7 @@ class TestPipelineRewritePath:
 
 
 # ── run_pipeline: edge cases ──────────────────────────────────────────────────
+
 
 class TestPipelineEdgeCases:
     def test_single_word_query(self, tmp_chroma_dir):

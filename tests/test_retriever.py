@@ -8,13 +8,11 @@ a few seconds on first run (model is cached afterwards).
 
 from __future__ import annotations
 
-import pytest
-
-from src.retriever import retrieve, reset_index
-from src.corpus import get_all_chunks, CORPUS
-
+from src.corpus import CORPUS
+from src.retriever import reset_index, retrieve
 
 # ── Basic retrieval ───────────────────────────────────────────────────────────
+
 
 class TestBasicRetrieval:
     def test_retrieve_returns_list(self, tmp_chroma_dir):
@@ -58,12 +56,14 @@ class TestBasicRetrieval:
 
 # ── Semantic relevance ────────────────────────────────────────────────────────
 
+
 class TestSemanticRelevance:
     def test_vpb_query_top_result_from_vpb(self, tmp_chroma_dir):
         results = retrieve("vennootschapsbelasting tarief nederland 2024", k=3)
         # VPB content should appear in the top 3 results; exact rank varies by platform.
-        assert any("VPB" in r["source"] or "vpb" in r["id"] for r in results), \
+        assert any("VPB" in r["source"] or "vpb" in r["id"] for r in results), (
             f"Expected VPB source in top 3, got: {[r['source'] for r in results]}"
+        )
 
     def test_btw_query_surfaces_ob_source(self, tmp_chroma_dir):
         results = retrieve("btw tarief omzetbelasting 21 procent", k=3)
@@ -95,10 +95,12 @@ class TestSemanticRelevance:
 
 # ── Index management ──────────────────────────────────────────────────────────
 
+
 class TestIndexManagement:
     def test_second_call_hits_cache(self, tmp_chroma_dir):
         """Calling retrieve twice should not re-index (fast second call)."""
         import time
+
         retrieve("vpb", k=1)  # builds index
         t0 = time.time()
         retrieve("vpb", k=1)  # should hit cache
@@ -109,7 +111,7 @@ class TestIndexManagement:
     def test_reset_index_rebuilds(self, tmp_chroma_dir):
         """reset_index() should destroy and rebuild the collection."""
         retrieve("vpb", k=1)  # build initial index
-        reset_index()          # destroy & rebuild
+        reset_index()  # destroy & rebuild
         results = retrieve("vpb", k=1)
         assert len(results) == 1  # still works after reset
 
@@ -118,6 +120,4 @@ class TestIndexManagement:
         all_results = retrieve("belasting", k=len(CORPUS))
         returned_ids = {r["id"] for r in all_results}
         corpus_ids = {c["id"] for c in CORPUS}
-        assert corpus_ids == returned_ids, (
-            f"Missing from index: {corpus_ids - returned_ids}"
-        )
+        assert corpus_ids == returned_ids, f"Missing from index: {corpus_ids - returned_ids}"

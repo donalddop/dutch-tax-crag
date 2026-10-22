@@ -7,14 +7,14 @@ Subsequent calls load from disk (fast).
 
 from __future__ import annotations
 
-import os
+import contextlib
 from pathlib import Path
 
 import chromadb
 from chromadb.config import Settings
 from sentence_transformers import SentenceTransformer
 
-from .corpus import get_all_chunks, get_chunk_texts, get_chunk_ids
+from .corpus import get_all_chunks, get_chunk_ids, get_chunk_texts
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 
@@ -93,6 +93,7 @@ def _index_corpus(collection: chromadb.Collection) -> None:
 
 # ── Public API ────────────────────────────────────────────────────────────────
 
+
 def retrieve(query: str, k: int = 5) -> list[dict]:
     """
     Retrieve the top-k most relevant corpus chunks for a query.
@@ -142,9 +143,7 @@ def reset_index() -> None:
         path=CHROMA_DIR,
         settings=Settings(anonymized_telemetry=False),
     )
-    try:
+    with contextlib.suppress(Exception):
         client.delete_collection(COLLECTION_NAME)
-    except Exception:
-        pass
     _collection = None
     _get_collection()  # rebuild

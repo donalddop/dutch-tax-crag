@@ -27,6 +27,7 @@ dev = [
 dev = [
     "pytest>=8.0.0",
     "pytest-cov>=5.0.0",
+    "ruff>=0.17.1",
 ]
 
 [tool.pytest.ini_options]
@@ -48,3 +49,19 @@ omit = ["tests/*"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = false
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".claude", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+# Long Dutch prompt strings: let the formatter handle what it can.
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Entry scripts set up sys.path / dotenv before importing src.
+"main.py" = ["E402"]
+"demo.py" = ["E402"]
+"warmup.py" = ["E402"]
+

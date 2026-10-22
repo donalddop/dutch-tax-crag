@@ -12,23 +12,23 @@ import sys
 
 # ANSI colors per agent role
 _COLORS = {
-    "SUPERVISOR": "\033[35m",   # Magenta
-    "RETRIEVER":  "\033[36m",   # Cyan
-    "GRADER":     "\033[33m",   # Yellow
-    "REWRITER":   "\033[34m",   # Blue
-    "GENERATOR":  "\033[32m",   # Green
-    "CRITIC":     "\033[31m",   # Red
-    "MEMORY":     "\033[90m",   # Dark grey
+    "SUPERVISOR": "\033[35m",  # Magenta
+    "RETRIEVER": "\033[36m",  # Cyan
+    "GRADER": "\033[33m",  # Yellow
+    "REWRITER": "\033[34m",  # Blue
+    "GENERATOR": "\033[32m",  # Green
+    "CRITIC": "\033[31m",  # Red
+    "MEMORY": "\033[90m",  # Dark grey
 }
 _RESET = "\033[0m"
-_DIM   = "\033[2m"
+_DIM = "\033[2m"
 
 
 class _AgentFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         agent = getattr(record, "agent", "SYSTEM")
         color = _COLORS.get(agent, "")
-        tag   = f"{color}[{agent:<10}]{_RESET}"
+        tag = f"{color}[{agent:<10}]{_RESET}"
         return f"{tag} {record.getMessage()}"
 
 

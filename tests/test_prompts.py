@@ -5,18 +5,16 @@ No external dependencies required.
 
 from __future__ import annotations
 
-import pytest
 from src.prompts import (
-    GRADER_SYSTEM,
-    GRADER_USER,
-    REWRITER_SYSTEM,
-    REWRITER_USER,
-    GENERATOR_SYSTEM,
-    GENERATOR_USER,
     CRITIC_SYSTEM,
     CRITIC_USER,
-    FALLBACK_ANSWER_NL,
     FALLBACK_ANSWER_EN,
+    FALLBACK_ANSWER_NL,
+    GENERATOR_SYSTEM,
+    GENERATOR_USER,
+    GRADER_SYSTEM,
+    GRADER_USER,
+    REWRITER_USER,
 )
 
 
@@ -77,8 +75,11 @@ class TestSystemPrompts:
 
     def test_grader_system_asks_for_single_word(self):
         # Should instruct the model to respond with one word
-        assert "één woord" in GRADER_SYSTEM or "one word" in GRADER_SYSTEM.lower() or \
-               "uitsluitend" in GRADER_SYSTEM
+        assert (
+            "één woord" in GRADER_SYSTEM
+            or "one word" in GRADER_SYSTEM.lower()
+            or "uitsluitend" in GRADER_SYSTEM
+        )
 
     def test_generator_system_mentions_dutch(self):
         assert "Nederlands" in GENERATOR_SYSTEM

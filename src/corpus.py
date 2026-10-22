@@ -6,7 +6,6 @@ Each chunk is a dict with keys: id, source, article, title, text.
 
 CORPUS: list[dict] = [
     # ── WET INKOMSTENBELASTING 2001 (IB) ─────────────────────────────────────
-
     {
         "id": "ib_1_1",
         "source": "Wet IB 2001",
@@ -127,9 +126,7 @@ CORPUS: list[dict] = [
             "STAP-budget (dat zelf per 2024 ook is beëindigd)."
         ),
     },
-
     # ── WET OP DE OMZETBELASTING 1968 (OB/BTW) ───────────────────────────────
-
     {
         "id": "ob_1",
         "source": "Wet OB 1968",
@@ -204,9 +201,7 @@ CORPUS: list[dict] = [
             "vervalt de vrijstelling per direct."
         ),
     },
-
     # ── WET OP DE VENNOOTSCHAPSBELASTING 1969 (VPB) ──────────────────────────
-
     {
         "id": "vpb_1",
         "source": "Wet VPB 1969",
@@ -283,9 +278,7 @@ CORPUS: list[dict] = [
             "beperkt worden door de antimisbruikbepaling van art. 20a Wet VPB."
         ),
     },
-
     # ── WET OP DE LOONBELASTING 1964 (LB) ────────────────────────────────────
-
     {
         "id": "lb_1",
         "source": "Wet LB 1964",
@@ -364,9 +357,7 @@ CORPUS: list[dict] = [
             "de ouderenkorting)."
         ),
     },
-
     # ── ALGEMEEN / PROCEDURE ─────────────────────────────────────────────────
-
     {
         "id": "awr_1",
         "source": "Algemene wet inzake rijksbelastingen (AWR)",
@@ -500,10 +491,7 @@ def get_all_chunks() -> list[dict]:
 
 def get_chunk_texts() -> list[str]:
     """Return the text of each chunk for embedding."""
-    return [
-        f"{c['source']} {c['article']} – {c['title']}\n\n{c['text']}"
-        for c in CORPUS
-    ]
+    return [f"{c['source']} {c['article']} – {c['title']}\n\n{c['text']}" for c in CORPUS]
 
 
 def get_chunk_ids() -> list[str]:

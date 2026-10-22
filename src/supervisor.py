@@ -10,8 +10,8 @@ This is the single public entry point used by main.py and demo.py.
 
 from __future__ import annotations
 
-from .nodes import _call
 from .logging_config import get_agent_logger
+from .nodes import _call
 
 _log = get_agent_logger("SUPERVISOR")
 
@@ -64,6 +64,7 @@ legitimate tax planning."""
 
 # ── Public API ────────────────────────────────────────────────────────────────
 
+
 def route(query: str) -> dict:
     """
     Classify the query and run the appropriate agent.
@@ -93,6 +94,7 @@ def route(query: str) -> dict:
     if domain == "TAX":
         _log.info("→ Routing to TAX_AGENT (CRAG pipeline)")
         from .graph import run_pipeline
+
         state = run_pipeline(query)
         return {"domain": "tax", "answer": state["answer"], "refusal": False, "state": state}
 

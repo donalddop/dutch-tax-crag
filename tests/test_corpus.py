@@ -5,8 +5,7 @@ No external dependencies required.
 
 from __future__ import annotations
 
-import pytest
-from src.corpus import get_all_chunks, get_chunk_ids, get_chunk_texts, CORPUS
+from src.corpus import CORPUS, get_all_chunks, get_chunk_ids, get_chunk_texts
 
 REQUIRED_KEYS = {"id", "source", "article", "title", "text"}
 REQUIRED_SOURCES = {
@@ -37,9 +36,7 @@ class TestCorpusStructure:
 
     def test_all_texts_non_empty(self):
         for chunk in CORPUS:
-            assert len(chunk["text"].strip()) >= 20, (
-                f"Text too short in chunk {chunk['id']}"
-            )
+            assert len(chunk["text"].strip()) >= 20, f"Text too short in chunk {chunk['id']}"
 
     def test_all_sources_non_empty(self):
         for chunk in CORPUS:
@@ -54,9 +51,7 @@ class TestCorpusCoverage:
     def test_required_sources_present(self):
         sources = {c["source"] for c in CORPUS}
         for required in REQUIRED_SOURCES:
-            assert any(required in s for s in sources), (
-                f"No chunks from {required}"
-            )
+            assert any(required in s for s in sources), f"No chunks from {required}"
 
     def test_ib_has_box_3(self):
         texts = " ".join(c["text"] for c in CORPUS if "IB" in c["source"])

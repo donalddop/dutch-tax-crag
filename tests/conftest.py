@@ -6,9 +6,8 @@ from __future__ import annotations
 
 import os
 import sys
-import tempfile
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -25,6 +24,7 @@ os.environ.setdefault("ANTHROPIC_API_KEY", "sk-ant-test-key-000000000000000000")
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
 
+
 @pytest.fixture()
 def tmp_data_dir(tmp_path, monkeypatch):
     """
@@ -32,6 +32,7 @@ def tmp_data_dir(tmp_path, monkeypatch):
     pollute or depend on the real data/ files.
     """
     import src.memory as mem
+
     monkeypatch.setattr(mem, "MEMORY_STORE_PATH", tmp_path / "memory_store.json")
     monkeypatch.setattr(mem, "EPISODIC_LOG_PATH", tmp_path / "episodic_log.json")
     (tmp_path / "episodic_log.json").write_text("[]", encoding="utf-8")
@@ -47,6 +48,7 @@ def shared_embedder():
     memory until WSL killed the run with exit 137.
     """
     import src.retriever as ret
+
     return ret._get_embedder()
 
 
@@ -57,6 +59,7 @@ def tmp_chroma_dir(tmp_path, monkeypatch, shared_embedder):
     gets a fresh, isolated vector store. The embedding model is shared.
     """
     import src.retriever as ret
+
     monkeypatch.setattr(ret, "CHROMA_DIR", str(tmp_path / "chroma_db"))
     # Reset the collection so the new path is picked up; reuse the model
     monkeypatch.setattr(ret, "_collection", None)
@@ -66,10 +69,12 @@ def tmp_chroma_dir(tmp_path, monkeypatch, shared_embedder):
     monkeypatch.setattr(ret, "_collection", None)
     try:
         from chromadb.api.client import SharedSystemClient
+
         SharedSystemClient.clear_system_cache()
     except Exception:
         pass
     import gc
+
     gc.collect()
 
 

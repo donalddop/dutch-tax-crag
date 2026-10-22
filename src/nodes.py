@@ -14,57 +14,59 @@ import anthropic
 
 from .logging_config import get_agent_logger
 from .prompts import (
+    CRITIC_SYSTEM,
+    CRITIC_USER,
+    FALLBACK_ANSWER_EN,
+    FALLBACK_ANSWER_NL,
+    GENERATOR_SYSTEM,
+    GENERATOR_USER,
     GRADER_SYSTEM,
     GRADER_USER,
     REWRITER_SYSTEM,
     REWRITER_USER,
-    GENERATOR_SYSTEM,
-    GENERATOR_USER,
-    CRITIC_SYSTEM,
-    CRITIC_USER,
-    FALLBACK_ANSWER_NL,
-    FALLBACK_ANSWER_EN,
 )
 
-_log_retrieve  = get_agent_logger("RETRIEVER")
-_log_grade     = get_agent_logger("GRADER")
-_log_rewrite   = get_agent_logger("REWRITER")
-_log_generate  = get_agent_logger("GENERATOR")
-_log_critique  = get_agent_logger("CRITIC")
+_log_retrieve = get_agent_logger("RETRIEVER")
+_log_grade = get_agent_logger("GRADER")
+_log_rewrite = get_agent_logger("REWRITER")
+_log_generate = get_agent_logger("GENERATOR")
+_log_critique = get_agent_logger("CRITIC")
+
 
 # Lazy import — keeps sentence-transformers out of the module-level import
 # graph so that tests which mock the retriever don't trigger it.
 def _retrieve(query: str, k: int = 5):
     from .retriever import retrieve
+
     return retrieve(query, k=k)
+
 
 # ── State definition ──────────────────────────────────────────────────────────
 
 
 class CRAGState(TypedDict):
-    query: str                    # Current query (may be rewritten)
-    original_query: str           # Never changes
-    chunks: list[dict]            # Retrieved chunks
-    grades: list[str]             # "RELEVANT" | "IRRELEVANT" per chunk
-    rewrite_count: int            # How many times we've rewritten
-    rewrites: list[dict]          # Each: {"original": str, "rewritten": str}
-    answer: str                   # Generated answer
-    hallucination_score: float    # Faithfulness score 0.0–1.0
-    is_flagged: bool              # True if score < threshold
+    query: str  # Current query (may be rewritten)
+    original_query: str  # Never changes
+    chunks: list[dict]  # Retrieved chunks
+    grades: list[str]  # "RELEVANT" | "IRRELEVANT" per chunk
+    rewrite_count: int  # How many times we've rewritten
+    rewrites: list[dict]  # Each: {"original": str, "rewritten": str}
+    answer: str  # Generated answer
+    hallucination_score: float  # Faithfulness score 0.0–1.0
+    is_flagged: bool  # True if score < threshold
 
 
 # ── Claude client ─────────────────────────────────────────────────────────────
 
 _client: anthropic.Anthropic | None = None
 
+
 def _get_client() -> anthropic.Anthropic:
     global _client
     if _client is None:
         api_key = os.environ.get("ANTHROPIC_API_KEY")
         if not api_key:
-            raise EnvironmentError(
-                "ANTHROPIC_API_KEY not set. Copy .env.example to .env and add your key."
-            )
+            raise OSError("ANTHROPIC_API_KEY not set. Copy .env.example to .env and add your key.")
         _client = anthropic.Anthropic(api_key=api_key)
     return _client
 
@@ -84,6 +86,7 @@ def _call(system: str, user: str, max_tokens: int = 512) -> str:
 
 RETRIEVAL_K = 5
 
+
 def node_retrieve(state: CRAGState) -> CRAGState:
     """Retrieve top-k chunks from the vector store for the current query."""
     short = state["query"][:70] + ("…" if len(state["query"]) > 70 else "")
@@ -94,6 +97,7 @@ def node_retrieve(state: CRAGState) -> CRAGState:
 
 
 # ── Node: grade ───────────────────────────────────────────────────────────────
+
 
 def node_grade(state: CRAGState) -> CRAGState:
     """
@@ -113,7 +117,11 @@ def node_grade(state: CRAGState) -> CRAGState:
         )
         verdict = _call(GRADER_SYSTEM, prompt, max_tokens=10)
         upper = verdict.upper()
-        grade = "IRRELEVANT" if "IRRELEVANT" in upper else ("RELEVANT" if "RELEVANT" in upper else "IRRELEVANT")
+        grade = (
+            "IRRELEVANT"
+            if "IRRELEVANT" in upper
+            else ("RELEVANT" if "RELEVANT" in upper else "IRRELEVANT")
+        )
         return grade, chunk
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(state["chunks"]) or 1) as ex:
@@ -127,7 +135,9 @@ def node_grade(state: CRAGState) -> CRAGState:
 
     relevant = grades.count("RELEVANT")
     majority_irrelevant = relevant * 2 <= len(grades) if grades else False
-    route_hint = "REWRITE" if (majority_irrelevant and state["rewrite_count"] < MAX_REWRITES) else "GENERATE"
+    route_hint = (
+        "REWRITE" if (majority_irrelevant and state["rewrite_count"] < MAX_REWRITES) else "GENERATE"
+    )
     _log_grade.info(f"Decision: {relevant}/{len(grades)} relevant → {route_hint}")
 
     return {**state, "grades": grades}
@@ -136,6 +146,7 @@ def node_grade(state: CRAGState) -> CRAGState:
 # ── Router: should we rewrite? ────────────────────────────────────────────────
 
 MAX_REWRITES = 2
+
 
 def route_after_grade(state: CRAGState) -> str:
     """
@@ -158,6 +169,7 @@ def route_after_grade(state: CRAGState) -> str:
 
 # ── Node: rewrite ─────────────────────────────────────────────────────────────
 
+
 def node_rewrite(state: CRAGState) -> CRAGState:
     """Rewrite the query to improve retrieval quality."""
     attempt = state["rewrite_count"] + 1
@@ -173,7 +185,8 @@ def node_rewrite(state: CRAGState) -> CRAGState:
         **state,
         "query": new_query,
         "rewrite_count": attempt,
-        "rewrites": state.get("rewrites", []) + [{"original": state["query"], "rewritten": new_query}],
+        "rewrites": state.get("rewrites", [])
+        + [{"original": state["query"], "rewritten": new_query}],
         "chunks": [],
         "grades": [],
     }
@@ -181,11 +194,12 @@ def node_rewrite(state: CRAGState) -> CRAGState:
 
 # ── Node: generate ────────────────────────────────────────────────────────────
 
+
 def node_generate(state: CRAGState) -> CRAGState:
     """Generate an answer from the relevant chunks."""
     # Use only the relevant chunks; fall back to all if none are relevant
     relevant = [
-        c for c, g in zip(state["chunks"], state["grades"]) if g == "RELEVANT"
+        c for c, g in zip(state["chunks"], state["grades"], strict=False) if g == "RELEVANT"
     ]
     if not relevant:
         _log_generate.info("No relevant chunks — falling back to full context")
@@ -195,9 +209,7 @@ def node_generate(state: CRAGState) -> CRAGState:
 
     context_parts = []
     for c in relevant:
-        context_parts.append(
-            f"[{c['source']} – {c['article']}]\n{c['title']}\n{c['text']}"
-        )
+        context_parts.append(f"[{c['source']} – {c['article']}]\n{c['title']}\n{c['text']}")
     context = "\n\n---\n\n".join(context_parts)
 
     answer = _call(
@@ -213,6 +225,7 @@ def node_generate(state: CRAGState) -> CRAGState:
 
 FAITHFULNESS_THRESHOLD = 0.70
 
+
 def node_critique(state: CRAGState) -> CRAGState:
     """
     Score the answer's faithfulness to the source chunks.
@@ -221,14 +234,12 @@ def node_critique(state: CRAGState) -> CRAGState:
     _log_critique.info("Scoring answer faithfulness against sources…")
 
     relevant = [
-        c for c, g in zip(state["chunks"], state["grades"]) if g == "RELEVANT"
+        c for c, g in zip(state["chunks"], state["grades"], strict=False) if g == "RELEVANT"
     ]
     if not relevant:
         relevant = state["chunks"]
 
-    context = "\n\n---\n\n".join(
-        f"[{c['source']} – {c['article']}]\n{c['text']}" for c in relevant
-    )
+    context = "\n\n---\n\n".join(f"[{c['source']} – {c['article']}]\n{c['text']}" for c in relevant)
 
     raw = _call(
         CRITIC_SYSTEM,

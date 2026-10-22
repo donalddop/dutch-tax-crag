@@ -5,25 +5,24 @@ Anthropic API is fully mocked; no real calls are made.
 
 from __future__ import annotations
 
-import re
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 import pytest
 
 from src.nodes import (
-    CRAGState,
-    node_retrieve,
-    node_grade,
-    node_rewrite,
-    node_generate,
-    node_critique,
-    route_after_grade,
     FAITHFULNESS_THRESHOLD,
     MAX_REWRITES,
+    CRAGState,
+    node_critique,
+    node_generate,
+    node_grade,
+    node_retrieve,
+    node_rewrite,
+    route_after_grade,
 )
 
-
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
 
 def _state(**overrides) -> CRAGState:
     base: CRAGState = {
@@ -57,6 +56,7 @@ def _chunks(n=3, scores=None):
 # ── node_retrieve ─────────────────────────────────────────────────────────────
 # These tests mock _retrieve so they don't depend on sentence-transformers.
 # Embedding quality / semantic search is covered in test_retriever.py.
+
 
 def _fake_retrieve(query: str, k: int = 5):
     """Fake retriever returning deterministic chunks keyed on the query."""
@@ -107,9 +107,11 @@ class TestNodeRetrieve:
     def test_query_forwarded_to_retrieve(self):
         """node_retrieve passes state['query'] down to the retriever."""
         captured = {}
+
         def fake(query, k=5):
             captured["query"] = query
             return _fake_retrieve(query, k)
+
         state = _state(query="mijn vraag")
         with patch("src.nodes._retrieve", side_effect=fake):
             node_retrieve(state)
@@ -126,6 +128,7 @@ class TestNodeRetrieve:
 
 
 # ── node_grade ────────────────────────────────────────────────────────────────
+
 
 class TestNodeGrade:
     def test_grade_relevant(self):
@@ -181,6 +184,7 @@ class TestNodeGrade:
 
 # ── route_after_grade ─────────────────────────────────────────────────────────
 
+
 class TestRouteAfterGrade:
     def test_routes_to_generate_when_majority_relevant(self):
         state = _state(
@@ -231,6 +235,7 @@ class TestRouteAfterGrade:
 
 # ── node_rewrite ──────────────────────────────────────────────────────────────
 
+
 class TestNodeRewrite:
     def test_rewrite_updates_query(self):
         state = _state(query="belasting auto")
@@ -271,6 +276,7 @@ class TestNodeRewrite:
 
 
 # ── node_generate ─────────────────────────────────────────────────────────────
+
 
 class TestNodeGenerate:
     def test_generate_sets_answer(self):
@@ -341,6 +347,7 @@ class TestNodeGenerate:
 
 # ── node_critique ─────────────────────────────────────────────────────────────
 
+
 class TestNodeCritique:
     def _graded_state(self, answer="Het tarief is 25,8%.", grade="RELEVANT"):
         chunks = _chunks(2)
@@ -361,7 +368,7 @@ class TestNodeCritique:
         assert result["is_flagged"] is True
 
     def test_flagged_answer_replaced_with_fallback(self):
-        from src.prompts import FALLBACK_ANSWER_NL
+
         state = self._graded_state(answer="Mijn eigen antwoord.")
         with patch("src.nodes._call", return_value="0.30"):
             result = node_critique(state)

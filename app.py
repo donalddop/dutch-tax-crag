@@ -28,7 +28,8 @@ st.set_page_config(
 
 # ── Styling ───────────────────────────────────────────────────────────────────
 
-st.markdown("""
+st.markdown(
+    """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -183,26 +184,28 @@ pre, code, .stCode {
 .score-warn { color: #e5c07b; font-weight: bold; font-size: 1.1rem; }
 .score-bad  { color: #e06c75; font-weight: bold; font-size: 1.1rem; }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # ── Pipeline stepper ──────────────────────────────────────────────────────────
 
 _PIPELINE_STEPS = [
     ("SUPERVISOR", "🎯", "Supervisor"),
-    ("RETRIEVER",  "🔍", "Retriever"),
-    ("GRADER",     "⚖",  "Grader"),
-    ("REWRITER",   "✏",  "Rewriter"),
-    ("GENERATOR",  "📝", "Generator"),
-    ("CRITIC",     "🔬", "Critic"),
+    ("RETRIEVER", "🔍", "Retriever"),
+    ("GRADER", "⚖", "Grader"),
+    ("REWRITER", "✏", "Rewriter"),
+    ("GENERATOR", "📝", "Generator"),
+    ("CRITIC", "🔬", "Critic"),
 ]
 
 _AGENT_ICONS = {
     "SUPERVISOR": ("🎯", "tag-supervisor"),
-    "RETRIEVER":  ("🔍", "tag-retriever"),
-    "GRADER":     ("⚖️", "tag-grader"),
-    "REWRITER":   ("✏️",  "tag-rewriter"),
-    "GENERATOR":  ("📝", "tag-generator"),
-    "CRITIC":     ("🔬", "tag-critic"),
+    "RETRIEVER": ("🔍", "tag-retriever"),
+    "GRADER": ("⚖️", "tag-grader"),
+    "REWRITER": ("✏️", "tag-rewriter"),
+    "GENERATOR": ("📝", "tag-generator"),
+    "CRITIC": ("🔬", "tag-critic"),
 }
 
 
@@ -221,7 +224,7 @@ def _render_stepper(completed: set[str], current: str) -> str:
             f'<div class="step-node {cls}">'
             f'<div class="step-icon" aria-label="{label}: {aria}">{display}</div>'
             f'<div class="step-label">{label}</div>'
-            f'</div>'
+            f"</div>"
         )
         if i < len(_PIPELINE_STEPS) - 1:
             done = "done" if agent in completed else ""
@@ -236,13 +239,14 @@ def _render_stepper(completed: set[str], current: str) -> str:
 
 # ── Faithfulness gauge ────────────────────────────────────────────────────────
 
+
 def _render_gauge(score: float, is_flagged: bool) -> str:
     pct = int(score * 100)
     color = "#e06c75" if is_flagged else ("#e5c07b" if score < 0.85 else "#98c379")
 
     r = 72
     cx, cy = 100, 90
-    arc_len = math.pi * r          # semicircle length ≈ 226.2
+    arc_len = math.pi * r  # semicircle length ≈ 226.2
     filled = score * arc_len
 
     # Needle: angle 180° (score=0, left) → 0° (score=1, right)
@@ -254,7 +258,8 @@ def _render_gauge(score: float, is_flagged: bool) -> str:
     flag_line = (
         f'<text x="{cx}" y="{cy - 42}" text-anchor="middle" '
         f'font-family="JetBrains Mono,monospace" font-size="9" fill="#e06c75">⚠ FLAGGED</text>'
-        if is_flagged else ""
+        if is_flagged
+        else ""
     )
 
     return (
@@ -262,10 +267,10 @@ def _render_gauge(score: float, is_flagged: bool) -> str:
         f'<svg width="200" height="112" viewBox="0 0 200 112" xmlns="http://www.w3.org/2000/svg"'
         f' role="img" aria-label="Faithfulness score: {pct}%">'
         # track
-        f'<path d="M {cx-r},{cy} A {r},{r} 0 0,1 {cx+r},{cy}"'
+        f'<path d="M {cx - r},{cy} A {r},{r} 0 0,1 {cx + r},{cy}"'
         f' fill="none" stroke="#2d3148" stroke-width="13" stroke-linecap="round"/>'
         # score arc
-        f'<path d="M {cx-r},{cy} A {r},{r} 0 0,1 {cx+r},{cy}"'
+        f'<path d="M {cx - r},{cy} A {r},{r} 0 0,1 {cx + r},{cy}"'
         f' fill="none" stroke="{color}" stroke-width="13" stroke-linecap="round"'
         f' stroke-dasharray="{filled:.1f} {arc_len:.1f}"/>'
         # needle
@@ -276,14 +281,15 @@ def _render_gauge(score: float, is_flagged: bool) -> str:
         # score number
         f'<text x="{cx}" y="{cy - 22}" text-anchor="middle"'
         f' font-family="JetBrains Mono,monospace" font-size="24" font-weight="bold" fill="{color}">{pct}%</text>'
-        + flag_line +
+        + flag_line
+        +
         # axis labels
-        f'<text x="{cx-r+4}" y="{cy+14}" text-anchor="middle"'
+        f'<text x="{cx - r + 4}" y="{cy + 14}" text-anchor="middle"'
         f' font-family="JetBrains Mono,monospace" font-size="8" fill="#444">0%</text>'
-        f'<text x="{cx+r-4}" y="{cy+14}" text-anchor="middle"'
+        f'<text x="{cx + r - 4}" y="{cy + 14}" text-anchor="middle"'
         f' font-family="JetBrains Mono,monospace" font-size="8" fill="#444">100%</text>'
         # caption
-        f'<text x="{cx}" y="{cy+14}" text-anchor="middle"'
+        f'<text x="{cx}" y="{cy + 14}" text-anchor="middle"'
         f' font-family="JetBrains Mono,monospace" font-size="8" letter-spacing="2" fill="#555">FAITHFULNESS</text>'
         "</svg></div>"
     )
@@ -291,11 +297,15 @@ def _render_gauge(score: float, is_flagged: bool) -> str:
 
 # ── Agent log handler ─────────────────────────────────────────────────────────
 
+
 class _StreamlitHandler(logging.Handler):
     """Streams agent log records into Streamlit placeholders as HTML."""
 
-    def __init__(self, log_ph: st.delta_generator.DeltaGenerator,
-                 stepper_ph: st.delta_generator.DeltaGenerator) -> None:
+    def __init__(
+        self,
+        log_ph: st.delta_generator.DeltaGenerator,
+        stepper_ph: st.delta_generator.DeltaGenerator,
+    ) -> None:
         super().__init__()
         self._log_ph = log_ph
         self._stepper_ph = stepper_ph
@@ -318,9 +328,7 @@ class _StreamlitHandler(logging.Handler):
         icon, css = _AGENT_ICONS.get(agent, ("•", ""))
         msg = self.format(record)
         line = (
-            f'<div class="agent-line">'
-            f'{icon} <span class="{css}">[{agent:<10}]</span> {msg}'
-            f'</div>'
+            f'<div class="agent-line">{icon} <span class="{css}">[{agent:<10}]</span> {msg}</div>'
         )
         self._html_lines.append(line)
         self._log_ph.markdown("\n".join(self._html_lines), unsafe_allow_html=True)
@@ -328,9 +336,7 @@ class _StreamlitHandler(logging.Handler):
     def finalize(self) -> None:
         if self._current:
             self._completed.add(self._current)
-        self._stepper_ph.markdown(
-            _render_stepper(self._completed, ""), unsafe_allow_html=True
-        )
+        self._stepper_ph.markdown(_render_stepper(self._completed, ""), unsafe_allow_html=True)
 
 
 def _run_with_live_log(query: str) -> dict:
@@ -382,7 +388,8 @@ with st.sidebar:
 
     st.divider()
     st.markdown("**Agent pipeline**")
-    st.markdown("""
+    st.markdown(
+        """
 <div style="font-size:0.8rem;line-height:1.9;font-family:'JetBrains Mono',monospace;">
 🎯 <b>Supervisor</b> — classify &amp; route<br>
 🔍 <b>Retriever</b> — vector search<br>
@@ -391,7 +398,9 @@ with st.sidebar:
 📝 <b>Generator</b> — answer synthesis<br>
 🔬 <b>Critic</b> — faithfulness score
 </div>
-""", unsafe_allow_html=True)
+""",
+        unsafe_allow_html=True,
+    )
 
     st.divider()
 
@@ -403,6 +412,7 @@ with st.sidebar:
 
     try:
         from src.memory import get_stats
+
         stats = get_stats()
         if stats["total_queries"] > 0:
             st.markdown("**Session stats**")
@@ -458,8 +468,12 @@ if query:
     with st.chat_message("assistant"):
         if cached:
             st.info("📦 Returning cached answer")
-            result = {"answer": cached["answer"], "refusal": False,
-                      "state": cached, "domain": "tax"}
+            result = {
+                "answer": cached["answer"],
+                "refusal": False,
+                "state": cached,
+                "domain": "tax",
+            }
         else:
             with st.status("Running agent pipeline…", expanded=True) as status:
                 t0 = time.time()
@@ -501,7 +515,7 @@ if query:
                         f'<div class="rewrite-before">"{rw["original"]}"</div>'
                         f'<div class="rewrite-arrow">↓</div>'
                         f'<div class="rewrite-after">"{rw["rewritten"]}"</div>'
-                        f'</div>',
+                        f"</div>",
                         unsafe_allow_html=True,
                     )
 
@@ -516,7 +530,9 @@ if query:
             with col_meta:
                 st.markdown("<div style='height:1rem'></div>", unsafe_allow_html=True)
                 if is_flagged:
-                    st.warning("⚠️ Below faithfulness threshold — answer substituted with safe fallback.")
+                    st.warning(
+                        "⚠️ Below faithfulness threshold — answer substituted with safe fallback."
+                    )
                 else:
                     st.success("Faithfulness verified ✓")
 
@@ -532,17 +548,17 @@ if query:
 
             if state.get("chunks"):
                 with st.expander(f"Retrieved chunks ({len(state['chunks'])})", expanded=False):
-                    for chunk, grade in zip(state["chunks"], state.get("grades", [])):
+                    for chunk, grade in zip(state["chunks"], state.get("grades", []), strict=False):
                         is_rel = grade == "RELEVANT"
                         badge = "🟢 RELEVANT" if is_rel else "🔴 IRRELEVANT"
                         st.markdown(
                             f'<div class="chunk-box">'
-                            f'<b>{chunk["source"]} – {chunk["article"]}</b>'
-                            f'&nbsp; {badge}'
+                            f"<b>{chunk['source']} – {chunk['article']}</b>"
+                            f"&nbsp; {badge}"
                             f'&nbsp; <span style="color:#666">sim={chunk["score"]:.3f}</span>'
                             f'<br/><em style="color:#aaa">{chunk["title"]}</em>'
                             f'<p style="margin-top:0.4rem;color:#ccc">{chunk["text"][:350]}…</p>'
-                            f'</div>',
+                            f"</div>",
                             unsafe_allow_html=True,
                         )
 
