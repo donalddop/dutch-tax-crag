@@ -111,6 +111,15 @@ dta-crag/
 - To update the corpus, edit `src/corpus.py` and run `python -c "from src.retriever import reset_index; reset_index()"`.
 - The embedding model (`paraphrase-multilingual-MiniLM-L12-v2`) is downloaded automatically on first run (~120 MB).
 
-## Lint
+## Development
 
-`uv run ruff check .` and `uv run ruff format --check .` (same as CI in `.github/workflows/ci.yml`).
+```bash
+uv sync                        # install deps incl. dev tools (ruff, pytest, pre-commit)
+uv run pre-commit install      # once per clone: ruff + basic checks on every commit
+uv run ruff check .            # lint
+uv run ruff format .           # format (CI runs `ruff format --check .`)
+uv run pytest -q               # tests
+```
+
+CI (`.github/workflows/ci.yml`) runs the same lint, format check and tests on every push and pull request.
+`uv run pre-commit run --all-files` runs all hooks by hand; `data/` is excluded from the hooks.
