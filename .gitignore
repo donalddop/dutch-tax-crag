@@ -24,3 +24,8 @@ build/
 Thumbs.db
 test_results*.txt
 data/chroma_db/
+
+# coverage
+.coverage
+.coverage.*
+htmlcov/
