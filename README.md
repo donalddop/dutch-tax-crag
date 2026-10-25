@@ -88,7 +88,7 @@ dta-crag/
 â”œâ”€â”€ data/
 â”‚   â”œâ”€â”€ chroma_db/         # Vector index (auto-created on first run)
 â”‚   â””â”€â”€ episodic_log.json
-â”œâ”€â”€ tests/                 # Pytest suite (127 tests)
+â”œâ”€â”€ tests/                 # Pytest suite (139 tests)
 â”œâ”€â”€ CLAUDE.md              # Architecture, agent roles, routing rules, memory layers
 â”œâ”€â”€ main.py                # CLI: uv run python main.py "..."
 â”œâ”€â”€ demo.py                # Three-scenario headless demo
@@ -119,6 +119,7 @@ uv run pre-commit install      # once per clone: ruff + basic checks on every co
 uv run ruff check .            # lint
 uv run ruff format .           # format (CI runs `ruff format --check .`)
 uv run pytest -q               # tests
+uv run pytest --cov=src        # tests + coverage report (missing lines per module)
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same lint, format check and tests on every push and pull request.
