@@ -88,7 +88,7 @@ dta-crag/
 â”œâ”€â”€ data/
 â”‚   â”œâ”€â”€ chroma_db/         # Vector index (auto-created on first run)
 â”‚   â””â”€â”€ episodic_log.json
-â”œâ”€â”€ tests/                 # Pytest suite (139 tests)
+â”œâ”€â”€ tests/                 # Pytest suite (153 tests)
 â”œâ”€â”€ CLAUDE.md              # Architecture, agent roles, routing rules, memory layers
 â”œâ”€â”€ main.py                # CLI: uv run python main.py "..."
 â”œâ”€â”€ demo.py                # Three-scenario headless demo
@@ -120,7 +120,8 @@ uv run ruff check .            # lint
 uv run ruff format .           # format (CI runs `ruff format --check .`)
 uv run pytest -q               # tests
 uv run pytest --cov=src        # tests + coverage report (missing lines per module)
+uv run pytest --cov=src --cov-fail-under=95   # what CI runs: fails below 95% coverage
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same lint, format check and tests on every push and pull request.
+CI (`.github/workflows/ci.yml`) runs the same lint, format check and tests on every push and pull request; the test step fails if total coverage drops below 95%.
 `uv run pre-commit run --all-files` runs all hooks by hand; `data/` is excluded from the hooks.
