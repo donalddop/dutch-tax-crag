@@ -121,3 +121,19 @@ class TestIndexManagement:
         returned_ids = {r["id"] for r in all_results}
         corpus_ids = {c["id"] for c in CORPUS}
         assert corpus_ids == returned_ids, f"Missing from index: {corpus_ids - returned_ids}"
+
+    def test_reuses_persisted_collection_without_reindexing(self, tmp_chroma_dir, monkeypatch):
+        """A fresh process (no cached _collection) loads the on-disk index instead of rebuilding."""
+        import src.retriever as ret
+
+        retrieve("vpb", k=1)  # builds and persists the index
+        monkeypatch.setattr(ret, "_collection", None)  # simulate a new process
+
+        def _fail_reindex(_collection):
+            raise AssertionError("existing collection should be loaded, not re-indexed")
+
+        monkeypatch.setattr(ret, "_index_corpus", _fail_reindex)
+        collection = ret._get_collection()
+        assert collection.name == ret.COLLECTION_NAME
+        assert collection.count() == len(CORPUS)
+        assert len(retrieve("vpb", k=1)) == 1

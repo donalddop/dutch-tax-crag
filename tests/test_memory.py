@@ -190,3 +190,13 @@ class TestEpisodicLog:
         mem.log_query(self._make_final_state())
         stats = mem.get_stats()
         assert stats["total_queries"] == 1
+
+    def test_log_missing_file_treated_as_empty(self, tmp_data_dir, monkeypatch):
+        """A first run has no log file yet: load returns [] and save creates it."""
+        missing = tmp_data_dir / "fresh" / "episodic_log.json"
+        monkeypatch.setattr(mem, "EPISODIC_LOG_PATH", missing)
+        assert not missing.exists()
+        assert mem.get_stats()["total_queries"] == 0
+        mem.log_query(self._make_final_state())
+        assert missing.exists()
+        assert mem.get_stats()["total_queries"] == 1
