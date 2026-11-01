@@ -8,6 +8,7 @@ Flow:
 from __future__ import annotations
 
 from langgraph.graph import END, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 
 from .nodes import (
     CRAGState,
@@ -20,7 +21,7 @@ from .nodes import (
 )
 
 
-def build_graph() -> StateGraph:
+def build_graph() -> CompiledStateGraph:
     """Build and compile the CRAG LangGraph."""
     g = StateGraph(CRAGState)
 

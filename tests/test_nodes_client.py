@@ -53,6 +53,23 @@ class TestCall:
         with patch("src.nodes._get_client", return_value=client):
             assert nodes._call("sys", "user") == "RELEVANT"
 
+    def test_skips_non_text_blocks(self):
+        client = MagicMock()
+        thinking = SimpleNamespace(type="thinking", thinking="...")
+        client.messages.create.return_value = SimpleNamespace(
+            content=[thinking, SimpleNamespace(text=" GENERAL ")]
+        )
+        with patch("src.nodes._get_client", return_value=client):
+            assert nodes._call("sys", "user") == "GENERAL"
+
+    def test_no_text_block_gives_empty_string(self):
+        client = MagicMock()
+        client.messages.create.return_value = SimpleNamespace(
+            content=[SimpleNamespace(type="tool_use")]
+        )
+        with patch("src.nodes._get_client", return_value=client):
+            assert nodes._call("sys", "user") == ""
+
     def test_passes_system_user_and_max_tokens(self):
         client = self._fake_client("ok")
         with patch("src.nodes._get_client", return_value=client):

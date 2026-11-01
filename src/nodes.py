@@ -79,7 +79,12 @@ def _call(system: str, user: str, max_tokens: int = 512) -> str:
         system=system,
         messages=[{"role": "user", "content": user}],
     )
-    return msg.content[0].text.strip()
+    # The reply can hold non-text blocks (thinking, tool use): take the first block with text.
+    for block in msg.content:
+        text = getattr(block, "text", None)
+        if isinstance(text, str):
+            return text.strip()
+    return ""
 
 
 # ── Node: retrieve ────────────────────────────────────────────────────────────
@@ -108,7 +113,7 @@ def node_grade(state: CRAGState) -> CRAGState:
 
     _log_grade.info(f"Grading {len(state['chunks'])} chunks in parallel…")
 
-    def grade_one(chunk: dict) -> tuple[str, str]:
+    def grade_one(chunk: dict) -> tuple[str, dict]:
         prompt = GRADER_USER.format(
             query=state["query"],
             source=chunk["source"],

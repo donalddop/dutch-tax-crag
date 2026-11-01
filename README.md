@@ -63,7 +63,7 @@ uv run streamlit run app.py
 uv run pytest -q
 ```
 
-155 tests, no real API key needed (LLM calls are mocked; `conftest.py` sets a dummy key). The
+157 tests, no real API key needed (LLM calls are mocked; `conftest.py` sets a dummy key). The
 embedding model is loaded once per session and each test gets its own temporary Chroma directory,
 so the suite stays around 2â€“3 GB RAM.
 Runs on Linux/WSL (~20 s) and native Windows (~55 s).
@@ -88,7 +88,7 @@ dta-crag/
 â”œâ”€â”€ data/
 â”‚   â”œâ”€â”€ chroma_db/         # Vector index (auto-created on first run)
 â”‚   â””â”€â”€ episodic_log.json
-â”œâ”€â”€ tests/                 # Pytest suite (155 tests)
+â”œâ”€â”€ tests/                 # Pytest suite (157 tests)
 â”œâ”€â”€ CLAUDE.md              # Architecture, agent roles, routing rules, memory layers
 â”œâ”€â”€ main.py                # CLI: uv run python main.py "..."
 â”œâ”€â”€ demo.py                # Three-scenario headless demo
@@ -114,14 +114,15 @@ dta-crag/
 ## Development
 
 ```bash
-uv sync                        # install deps incl. dev tools (ruff, pytest, pre-commit)
+uv sync                        # install deps incl. dev tools (ruff, mypy, pytest, pre-commit)
 uv run pre-commit install      # once per clone: ruff + basic checks on every commit
 uv run ruff check .            # lint
 uv run ruff format .           # format (CI runs `ruff format --check .`)
+uv run mypy                    # type-check src/ (config in pyproject; also a pre-commit hook)
 uv run pytest -q               # tests
 uv run pytest --cov=src        # tests + coverage report (missing lines per module)
 uv run pytest --cov=src --cov-fail-under=95   # what CI runs: fails below 95% coverage
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same lint, format check and tests on every push and pull request; the test step fails if total coverage drops below 95%.
+CI (`.github/workflows/ci.yml`) runs the same lint, format check, type check and tests on every push and pull request; the test step fails if total coverage drops below 95%.
 `uv run pre-commit run --all-files` runs all hooks by hand; `data/` is excluded from the hooks.

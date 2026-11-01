@@ -11,6 +11,7 @@ import contextlib
 from pathlib import Path
 
 import chromadb
+from chromadb.api.types import Metadata
 from chromadb.config import Settings
 from sentence_transformers import SentenceTransformer
 
@@ -74,7 +75,7 @@ def _index_corpus(collection: chromadb.Collection) -> None:
 
     embeddings = embedder.encode(texts, show_progress_bar=False).tolist()
 
-    metadatas = [
+    metadatas: list[Metadata] = [
         {
             "source": c["source"],
             "article": c["article"],
@@ -111,12 +112,20 @@ def retrieve(query: str, k: int = 5) -> list[dict]:
         include=["documents", "metadatas", "distances"],
     )
 
+    # include= above guarantees these three; chromadb types them as optional.
+    metadatas, documents, distances = (
+        results["metadatas"],
+        results["documents"],
+        results["distances"],
+    )
+    assert metadatas is not None and documents is not None and distances is not None
+
     chunks_out = []
     for i in range(len(results["ids"][0])):
         chunk_id = results["ids"][0][i]
-        meta = results["metadatas"][0][i]
-        doc = results["documents"][0][i]
-        distance = results["distances"][0][i]
+        meta = metadatas[0][i]
+        doc = documents[0][i]
+        distance = distances[0][i]
         similarity = 1.0 - distance  # cosine distance → similarity
 
         # Extract the plain text (strip the "source article – title\n\n" prefix)
