@@ -1,5 +1,5 @@
 """
-dta-crag · Streamlit UI
+dutch-tax-crag · Streamlit UI
 
 Run with:
     uv run streamlit run app.py
@@ -20,7 +20,7 @@ load_dotenv()
 # ── Page config ───────────────────────────────────────────────────────────────
 
 st.set_page_config(
-    page_title="dta-crag · Dutch Tax Advisor",
+    page_title="dutch-tax-crag · Dutch Tax Advisor",
     page_icon="⚖️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -350,7 +350,7 @@ def _run_with_live_log(query: str) -> dict:
     handler = _StreamlitHandler(log_ph, stepper_ph)
     handler.setFormatter(logging.Formatter("%(message)s"))
 
-    root = logging.getLogger("dta_crag")
+    root = logging.getLogger("dutch_tax_crag")
     root.setLevel(logging.INFO)
     root.addHandler(handler)
     try:
@@ -372,7 +372,7 @@ if "api_key_ok" not in st.session_state:
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 
 with st.sidebar:
-    st.markdown("## ⚖️ dta-crag")
+    st.markdown("## ⚖️ dutch-tax-crag")
     st.caption("Dutch Tax Advisor · Corrective RAG")
     st.divider()
 

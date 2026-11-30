@@ -1,7 +1,7 @@
 """
-Pre-interview warm-up script.
+Warm-up script.
 
-Run this once before your demo to:
+Run this once before first use to:
   1. Download the sentence-transformers model (~120 MB, cached after first run)
   2. Build and persist the Chroma vector index
   3. Fire a single test query end-to-end (confirms your API key works)
@@ -32,7 +32,7 @@ def check(label: str, fn):
     return result
 
 
-print("\n⚙  dta-crag warm-up\n")
+print("\n⚙  dutch-tax-crag warm-up\n")
 
 # 1. API key
 api_key = os.environ.get("ANTHROPIC_API_KEY", "")

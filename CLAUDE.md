@@ -1,12 +1,12 @@
-# CLAUDE.md — dta-crag System Documentation
+# CLAUDE.md — dutch-tax-crag System Documentation
 
-This file describes the architecture, agent roles, routing rules, and memory layers of the dta-crag multi-agent CRAG system.
+This file describes the architecture, agent roles, routing rules, and memory layers of the dutch-tax-crag multi-agent CRAG system.
 
 ---
 
 ## System overview
 
-**dta-crag** is a Corrective Retrieval-Augmented Generation (CRAG) system for Dutch tax law Q&A. It combines four collaborating agent types in a LangGraph state machine, with a Supervisor that routes queries before the pipeline runs.
+**dutch-tax-crag** is a Corrective Retrieval-Augmented Generation (CRAG) system for Dutch tax law Q&A. It combines four collaborating agent types in a LangGraph state machine, with a Supervisor that routes queries before the pipeline runs.
 
 ```
 User query

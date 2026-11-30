@@ -1,5 +1,5 @@
 """
-CLI entry point for dta-crag.
+CLI entry point for dutch-tax-crag.
 
 Usage:
     uv run python main.py "Wat is BTW?"

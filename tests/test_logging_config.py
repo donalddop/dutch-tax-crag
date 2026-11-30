@@ -13,8 +13,8 @@ from src.logging_config import _COLORS, _RESET, _AgentFormatter, get_agent_logge
 
 @pytest.fixture
 def clean_logger():
-    """Give each test a dta_crag logger without handlers, restore afterwards."""
-    root = logging.getLogger("dta_crag")
+    """Give each test a dutch_tax_crag logger without handlers, restore afterwards."""
+    root = logging.getLogger("dutch_tax_crag")
     saved = (root.handlers[:], root.level, root.propagate)
     root.handlers.clear()
     yield root
@@ -24,7 +24,7 @@ def clean_logger():
 
 
 def _record(msg: str, agent: str | None = None) -> logging.LogRecord:
-    rec = logging.LogRecord("dta_crag.x", logging.INFO, __file__, 1, msg, None, None)
+    rec = logging.LogRecord("dutch_tax_crag.x", logging.INFO, __file__, 1, msg, None, None)
     if agent is not None:
         rec.agent = agent
     return rec
@@ -75,5 +75,5 @@ class TestGetAgentLogger:
     def test_adapter_name_and_extra(self):
         adapter = get_agent_logger("RETRIEVER")
         assert isinstance(adapter, logging.LoggerAdapter)
-        assert adapter.logger.name == "dta_crag.retriever"
+        assert adapter.logger.name == "dutch_tax_crag.retriever"
         assert adapter.extra == {"agent": "RETRIEVER"}

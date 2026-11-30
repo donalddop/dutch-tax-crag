@@ -11,10 +11,9 @@ build/
 # Secrets
 .env
 
-# Runtime data (committed as empty; populated at runtime)
-# Uncomment to exclude run history from version control:
-# data/memory_store.json
-# data/episodic_log.json
+# Runtime data (created on first run)
+data/memory_store.json
+data/episodic_log.json
 
 # Streamlit
 .streamlit/

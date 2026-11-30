@@ -22,7 +22,7 @@ from .corpus import get_all_chunks, get_chunk_ids, get_chunk_texts
 # Multilingual model — handles Dutch and English queries equally well
 EMBED_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
-COLLECTION_NAME = "dta_crag_nl"
+COLLECTION_NAME = "dutch_tax_crag_nl"
 
 # Persist alongside the project data directory
 _HERE = Path(__file__).parent.parent

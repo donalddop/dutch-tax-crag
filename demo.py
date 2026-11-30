@@ -80,7 +80,7 @@ SEP2 = "─" * 72
 
 
 def print_header() -> None:
-    print(f"\n{'⚖️  dta-crag — Dutch Tax Advisor':^72}")
+    print(f"\n{'⚖️  dutch-tax-crag — Dutch Tax Advisor':^72}")
     print(f"{'Corrective RAG Demo · Three Scenarios':^72}\n")
     print(SEP)
 

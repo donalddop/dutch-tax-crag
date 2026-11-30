@@ -1,5 +1,5 @@
 """
-All prompt templates for the dta-crag pipeline.
+All prompt templates for the dutch-tax-crag pipeline.
 """
 
 GRADER_SYSTEM = """\

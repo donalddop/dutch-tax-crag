@@ -1,5 +1,5 @@
 """
-Shared fixtures and helpers for the dta-crag test suite.
+Shared fixtures and helpers for the dutch-tax-crag test suite.
 """
 
 from __future__ import annotations

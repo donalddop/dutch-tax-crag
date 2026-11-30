@@ -1,5 +1,5 @@
 """
-Console logging for dta-crag agents.
+Console logging for dutch-tax-crag agents.
 
 Call setup_logging() once at startup (main.py / demo.py).
 Each node then logs via get_agent_logger("GRADER") etc.
@@ -33,8 +33,8 @@ class _AgentFormatter(logging.Formatter):
 
 
 def setup_logging(level: int = logging.INFO) -> None:
-    """Configure the dta_crag logger.  Call once before the first pipeline run."""
-    root = logging.getLogger("dta_crag")
+    """Configure the dutch_tax_crag logger.  Call once before the first pipeline run."""
+    root = logging.getLogger("dutch_tax_crag")
     if root.handlers:
         return  # already configured
     root.setLevel(level)
@@ -46,5 +46,5 @@ def setup_logging(level: int = logging.INFO) -> None:
 
 def get_agent_logger(agent: str) -> logging.LoggerAdapter:
     """Return a LoggerAdapter that tags every record with agent=<agent>."""
-    logger = logging.getLogger(f"dta_crag.{agent.lower()}")
+    logger = logging.getLogger(f"dutch_tax_crag.{agent.lower()}")
     return logging.LoggerAdapter(logger, {"agent": agent})
